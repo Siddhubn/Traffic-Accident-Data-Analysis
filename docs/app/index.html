@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Traffic Accident Maps</title>
+<style>
+:root{color-scheme:dark;background:#111827;color:#f1f5f9;font-family:system-ui,sans-serif}
+body{margin:0}main{max-width:55rem;padding:clamp(1.25rem,6vw,4rem);margin:auto}
+p{line-height:1.6;color:#cbd5e1}h1{font-size:clamp(2rem,6vw,3.6rem);margin:.3em 0}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:1rem;margin-top:2rem}
+a{display:block;padding:1.2rem;border:1px solid #475569;border-radius:.8rem;color:#99f6e4;background:#1e293b;text-decoration:none}
+a:hover,a:focus-visible{border-color:#99f6e4;outline-offset:3px}h2{margin:0;font-size:1.3rem}a p{margin-bottom:0}
+</style>
+</head>
+<body><main>
+<h1>Traffic Accident Maps</h1>
+<p>Compare two views of the same synthetic dataset. The plotted locations are illustrative, not reports of real accidents.</p>
+<section aria-label="Map previews">
+<a href="accident_hotspots.html"><h2>Accident hotspots</h2><p>See where the sample points are most concentrated on a heatmap.</p></a>
+<a href="cluster_map.html"><h2>Accident clusters</h2><p>Explore groups of sample accident locations on an interactive map.</p></a>
+</section>
+</main></body>
+</html>

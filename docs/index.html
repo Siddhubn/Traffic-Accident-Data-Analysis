@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Traffic Accident Data Analysis — Chart and map a synthetic set</title>
+  <meta name="description" content="A Python script reads 1,000 synthetic accident rows, charts weather, road, and time, and writes a Folium heatmap plus a 10-cluster map. The points are not real crashes.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b0b0b">
+  <link rel="canonical" href="https://siddhubn.github.io/Traffic-Accident-Data-Analysis/">
+  <meta property="og:title" content="Traffic Accident Data Analysis">
+  <meta property="og:description" content="A Python script reads 1,000 synthetic accident rows, charts weather, road, and time, and writes a Folium heatmap plus a 10-cluster map. The points are not real crashes.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://siddhubn.github.io/Traffic-Accident-Data-Analysis/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#content">Traffic Accident Data Analysis</a>
+      <nav class="site-nav" aria-label="Sections">
+        <ul>
+          <li><a href="#what">What it is</a></li>
+          <li><a href="#used">Where it's used</a></li>
+          <li><a href="#run">Run locally</a></li>
+          <li><a href="#stack">Tech stack</a></li>
+          <li><a href="#future">Future scope</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="content">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="kicker">Python · pandas · folium</p>
+          <h1 id="content" tabindex="-1">Traffic Accident Data Analysis</h1>
+          <p class="tagline">Chart 1,000 synthetic accident rows, then save a heatmap and a cluster map.</p>
+          <ul class="badges" aria-label="Technologies">
+            <li>Python</li>
+            <li>pandas</li>
+            <li>matplotlib</li>
+            <li>seaborn</li>
+            <li>scikit-learn</li>
+            <li>folium</li>
+          </ul>
+          <div class="hero-actions">
+            <a class="btn btn-github" href="https://github.com/Siddhubn/Traffic-Accident-Data-Analysis">View on GitHub</a>
+            <a class="btn btn-live" href="app/">Live Preview</a>
+          </div>
+        </div>
+        <aside class="hero-aside">
+          <svg class="mark" viewBox="0 0 160 160" fill="none" aria-hidden="true">
+            <rect x="16" y="16" width="128" height="128" stroke="#ffffff" stroke-width="3"/>
+            <path d="M16 80h128M80 16v128" stroke="#e10600" stroke-width="3"/>
+            <circle cx="52" cy="48" r="7" fill="#e10600"/>
+            <circle cx="66" cy="60" r="5" fill="#e10600"/>
+            <circle cx="44" cy="68" r="4" fill="#ffffff"/>
+            <circle cx="108" cy="42" r="5" fill="#ffffff"/>
+            <circle cx="120" cy="58" r="7" fill="#e10600"/>
+            <circle cx="98" cy="70" r="4" fill="#e10600"/>
+            <circle cx="46" cy="108" r="6" fill="#ffffff"/>
+            <circle cx="64" cy="122" r="4" fill="#e10600"/>
+            <circle cx="114" cy="112" r="8" fill="#e10600"/>
+            <circle cx="96" cy="98" r="4" fill="#ffffff"/>
+          </svg>
+          <dl class="aside-facts">
+            <div>
+              <dt>Rows</dt>
+              <dd>1,000 synthetic records</dd>
+            </div>
+            <div>
+              <dt>Clusters</dt>
+              <dd>10, with random_state 42</dd>
+            </div>
+            <div>
+              <dt>Dates</dt>
+              <dd>1 Jan 2022 to 11 Feb 2022</dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="what" aria-labelledby="what-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">01</p>
+          <h2 id="what-heading">What it is</h2>
+        </div>
+        <div class="prose">
+          <p><code>analysis.py</code> reads <code>synthetic_traffic_accident_data.csv</code> and writes charts, two HTML maps, and a cleaned CSV. The table has 1,000 rows and no empty cells. The columns are <code>Start_Time</code>, <code>Start_Lat</code>, <code>Start_Lng</code>, <code>Weather_Condition</code>, <code>Road_Condition</code>, <code>Hour</code>, and <code>Day_of_Week</code>.</p>
+          <p>The timestamps are one row per hour, from 1 January 2022 00:00 through 11 February 2022 15:00, with no gaps. The <code>Hour</code> and <code>Day_of_Week</code> columns already in the file do not follow that clock. They disagree with <code>Start_Time</code> on 961 hours and 871 weekdays. The script parses <code>Start_Time</code>, replaces both columns, and adds <code>Month</code>. It prints the missing-value counts and does not drop or fill rows.</p>
+          <p>Four seaborn charts open with <code>plt.show()</code>: counts by hour, counts by weekday, weather labels, and road labels. The script does not save those figures. It then builds two Folium maps on OpenStreetMap tiles, both centered on the mean latitude and longitude at zoom 6. <code>accident_hotspots.html</code> is a heatmap with radius 10. <code>cluster_map.html</code> is a <code>KMeans</code> fit of 10 clusters (<code>random_state=42</code>) drawn as circle markers of radius 3. The cleaned table, including <code>Month</code> and <code>Cluster</code>, is written to <code>cleaned_synthetic_traffic_accident_data.csv</code>.</p>
+          <p>After the script replaces the time columns, each hour has 41 or 42 rows, and each weekday has 144 rows except Friday, which has 136. That flat shape comes from the hourly grid. Weather counts run from 130 (Clear, Snow) to 154 (Cloudy). Road counts run from 124 (Wet, Construction) to 159 (Potholes). The README's example results say rush hours, wet and icy roads, and fog and storms. Those sentences do not match these counts. The points span about 35.0°N–45.0°N and 119.8°W–70.0°W. They are synthetic. The map landing page says the same thing.</p>
+        </div>
+        <div class="card-grid">
+          <article class="card">
+            <h3>Four bar charts</h3>
+            <p>Hour of day, weekday name, the top weather labels, and the top road labels. Each series has only seven weather values and seven road values, so <code>head(10)</code> shows every label. Close each window before the script moves on. Nothing writes a PNG.</p>
+          </article>
+          <article class="card">
+            <h3>Heatmap</h3>
+            <p><code>accident_hotspots.html</code> plots <code>Start_Lat</code> and <code>Start_Lng</code> with Folium's <code>HeatMap</code>. Radius is 10. The file loads Leaflet 1.9.3 from a CDN.</p>
+          </article>
+          <article class="card">
+            <h3>Ten clusters</h3>
+            <p><code>cluster_map.html</code> gives every row a cluster id from 0 to 9. In the cleaned file the groups run from 83 rows to 125. Marker color is computed from that id.</p>
+          </article>
+          <article class="card">
+            <h3>Cleaned CSV</h3>
+            <p><code>cleaned_synthetic_traffic_accident_data.csv</code> keeps the original columns, overwrites hour and weekday from <code>Start_Time</code>, and adds <code>Month</code> and <code>Cluster</code>. January has 744 rows and February has 256. No chart uses <code>Month</code>.</p>
+          </article>
+          <article class="card">
+            <h3>Map landing page</h3>
+            <p><code>pages/index.html</code> is a separate static page titled Traffic Accident Maps. It links to the two HTML maps and says the locations are illustrative, not reports of real accidents.</p>
+          </article>
+          <article class="card">
+            <h3>Checked-in pictures</h3>
+            <p><code>snapshots/</code> holds six images named in the README. <code>analysis.py</code> never reads or writes that folder. Those files are not regenerated when you run the script.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="used" aria-labelledby="used-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">02</p>
+          <h2 id="used-heading">Where it's used</h2>
+        </div>
+        <div class="prose">
+          <p>You run the script yourself. It is not a library, and it does not start a web server. The same two map files are what the public Pages site shows.</p>
+        </div>
+        <div class="split-grid">
+          <article class="card">
+            <h3>A local pass over the CSV</h3>
+            <p>From the repo root, <code>python analysis.py</code> prints <code>info</code>, <code>head</code>, null counts, and <code>describe()</code>, then opens the four charts.</p>
+          </article>
+          <article class="card">
+            <h3>Two files in a browser</h3>
+            <p>Open <code>accident_hotspots.html</code> or <code>cluster_map.html</code> after the script finishes. Both need network access so Leaflet, jQuery, and Bootstrap can load.</p>
+          </article>
+          <article class="card">
+            <h3>GitHub Pages</h3>
+            <p><code>.github/workflows/pages.yml</code> copies <code>pages/index.html</code> and the two map files into the Pages artifact. A push to <code>main</code> that changes one of those files, or a manual run, publishes them. The live page is that landing page.</p>
+          </article>
+          <article class="card">
+            <h3>The cleaned table</h3>
+            <p>The CSV with <code>Month</code> and <code>Cluster</code> is the table to use if you want the labels the script actually computed, rather than the hour and weekday stored in the raw file.</p>
+          </article>
+        </div>
+        <p class="prose">The published site is the three HTML files only. The workflow does not upload the CSV, the snapshots, or this showcase.</p>
+      </div>
+    </section>
+
+    <section class="section" id="run" aria-labelledby="run-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">03</p>
+          <h2 id="run-heading">Run it locally</h2>
+        </div>
+        <div class="prose">
+          <h3>Prerequisites</h3>
+          <ul class="plain-list">
+            <li>Python. The checked-in <code>venv/pyvenv.cfg</code> records Python 3.12.0. The README does not name another version.</li>
+            <li>The packages pinned in <code>requirements.txt</code>. The script imports pandas, numpy, matplotlib, seaborn, scikit-learn, and folium. The README has no install command.</li>
+            <li>Windows, if you activate the virtual environment that is already in the repo. It was created with <code>venv\Scripts\activate</code>. There is no <code>venv/bin</code>.</li>
+            <li>A display. Four <code>plt.show()</code> calls run before the maps and the cleaned CSV are written.</li>
+          </ul>
+        </div>
+
+        <div class="copyable">
+          <div class="code-bar">
+            <p class="block-label">Clone</p>
+            <div class="copy">
+              <button type="button" class="copy-button" command="--copy" commandfor="cmd-clone" aria-label="Copy clone commands">
+                <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"></use></svg>
+                <svg class="icon icon-check" aria-hidden="true"><use href="#i-check"></use></svg>
+              </button>
+              <span class="tip" role="status"></span>
+            </div>
+          </div>
+          <pre tabindex="0"><code id="cmd-clone">git clone https://github.com/Siddhubn/Traffic-Accident-Data-Analysis.git
+cd Traffic-Accident-Data-Analysis</code></pre>
+        </div>
+        <p>The README still says <code>git clone (https://github.com/Siddhubn/SCT_DS_4/tree/main)</code> and <code>cd SCT_DS_4</code>. That URL is a tree page wrapped in parentheses, and the directory name is not this repository. Clone the URL above.</p>
+
+        <div class="copyable">
+          <div class="code-bar">
+            <p class="block-label">Start</p>
+            <div class="copy">
+              <button type="button" class="copy-button" command="--copy" commandfor="cmd-run" aria-label="Copy start commands">
+                <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"></use></svg>
+                <svg class="icon icon-check" aria-hidden="true"><use href="#i-check"></use></svg>
+              </button>
+              <span class="tip" role="status"></span>
+            </div>
+          </div>
+          <pre tabindex="0"><code id="cmd-run">venv\Scripts\activate
+python analysis.py</code></pre>
+        </div>
+        <p>Those are the run steps written in the README. Run them from the repo root so <code>./synthetic_traffic_accident_data.csv</code> resolves. There are no environment variables. Paths in the script are fixed.</p>
+        <p>When the plot windows close, the script leaves:</p>
+        <ul class="plain-list">
+          <li><code>accident_hotspots.html</code></li>
+          <li><code>cluster_map.html</code></li>
+          <li><code>cleaned_synthetic_traffic_accident_data.csv</code></li>
+        </ul>
+        <p><code>pages/index.html</code> is not produced by the script. It is the landing page the workflow publishes, and it expects the two map files beside it.</p>
+      </div>
+    </section>
+
+    <section class="section" id="stack" aria-labelledby="stack-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">04</p>
+          <h2 id="stack-heading">Tech stack</h2>
+        </div>
+        <ul class="stack">
+          <li>
+            <strong>Python 3.12.0</strong>
+            <p>Recorded in <code>venv/pyvenv.cfg</code> for the Windows virtual environment committed in <code>venv/</code>.</p>
+          </li>
+          <li>
+            <strong>pandas 2.2.3</strong>
+            <p>Reads the CSV, parses <code>Start_Time</code>, adds <code>Hour</code>, <code>Day_of_Week</code>, and <code>Month</code>, and writes the cleaned file.</p>
+          </li>
+          <li>
+            <strong>NumPy 2.2.1</strong>
+            <p>Imported as <code>np</code>. No line in <code>analysis.py</code> uses it.</p>
+          </li>
+          <li>
+            <strong>matplotlib 3.10.0 and seaborn 0.13.2</strong>
+            <p>The four bar charts. seaborn draws them, and <code>plt.show()</code> displays them.</p>
+          </li>
+          <li>
+            <strong>scikit-learn 1.6.0</strong>
+            <p><code>KMeans(n_clusters=10, random_state=42)</code> on latitude and longitude.</p>
+          </li>
+          <li>
+            <strong>folium 0.19.3</strong>
+            <p><code>Map</code>, <code>HeatMap</code>, and <code>CircleMarker</code>. <code>requirements.txt</code> also pins branca 0.8.1, which folium uses.</p>
+          </li>
+          <li>
+            <strong>Leaflet 1.9.3</strong>
+            <p>The generated HTML loads Leaflet, jQuery 3.7.1, and Bootstrap 5.2.2 from CDNs. The heatmap file also loads Folium's <code>leaflet_heat.min.js</code>.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="future" aria-labelledby="future-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">05</p>
+          <h2 id="future-heading">Future scope</h2>
+        </div>
+        <div class="prose">
+          <p>These are the next steps already visible in the script and the README, not a new feature list.</p>
+        </div>
+        <ol class="steps">
+          <li>Chart <code>Month</code>, or stop adding it. The column is written to the cleaned CSV and no plot reads it. January has 744 rows and February has 256, which is the hourly grid, not a seasonal finding.</li>
+          <li>Remove <code>import numpy as np</code>, or use it. The import has no caller.</li>
+          <li>Save the four bar charts. <code>plt.show()</code> only displays them. The six files in <code>snapshots/</code> are not outputs of <code>analysis.py</code>.</li>
+          <li>Rewrite the README example results. Rush hours, wet and icy roads, and fog and storms do not match the cleaned counts. Wet is tied for the smallest road label.</li>
+          <li>Point the README clone command at <code>Siddhubn/Traffic-Accident-Data-Analysis</code>. The setup block still names <code>Siddhubn/SCT_DS_4</code>.</li>
+          <li>Add an install step that uses <code>requirements.txt</code>. The only run command in the README activates a Windows <code>venv</code>, and that tree has no <code>bin/activate</code> for Linux or macOS.</li>
+          <li>Make <code>Hour</code> and <code>Day_of_Week</code> in the raw CSV match <code>Start_Time</code>, or drop them. A chart of the file that skips the script uses a different clock than the cleaned file.</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Built by <a href="https://github.com/Siddhubn">Siddharth B N</a></p>
+    </div>
+  </footer>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
+    <symbol id="i-copy" viewBox="0 0 24 24">
+      <rect x="8" y="8" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.75"></rect>
+      <path d="M16 8V5H4v12h3" fill="none" stroke="currentColor" stroke-width="1.75"></path>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="M5 12.5 10 17.5 19 7.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+    </symbol>
+  </svg>
+  <script src="script.js"></script>
+</body>
+</html>
