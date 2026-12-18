@@ -1,5 +1,9 @@
 # Traffic Accident Data Analysis
 
+**[Open the live traffic maps](https://siddhubn.github.io/Traffic-Accident-Data-Analysis/)**
+
+Explore the heatmap and cluster view using synthetic accident data.
+
 This project analyzes traffic accident data to identify patterns related to road conditions, weather, and time of day. It also visualizes accident hotspots and contributing factors to gain insights into accident trends.
 
 ## Project Overview
