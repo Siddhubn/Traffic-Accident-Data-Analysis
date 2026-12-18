@@ -1,6 +1,6 @@
 # Traffic Accident Data Analysis
 
-**Live site:** https://siddhubn.github.io/Traffic-Accident-Data-Analysis/
+**More Clarity at :** https://siddhubn.github.io/Traffic-Accident-Data-Analysis/
 
 **[Open the live traffic maps](https://siddhubn.github.io/Traffic-Accident-Data-Analysis/)**
 
